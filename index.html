@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicloud V4 - Enterprise Health System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .input-style {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            background-color: white;
+            border: 2px solid #f1f5f9;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .input-style:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+        }
+
+        .input-style:disabled {
+            background-color: #f8fafc;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .label-style {
+            display: block;
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.4rem;
+            margin-left: 0.2rem;
+        }
+
+        .card-custom {
+            background: white;
+            border-radius: 1.5rem;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .page-section { display: none; }
+        .page-active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-page { animation: fadeIn 0.4s ease-out forwards; }
+
+        .table-row:hover {
+            background-color: #f1f5f9;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- LOGIN PAGE -->
+    <div id="login-page" class="page-section page-active min-h-screen flex items-center justify-center p-6 bg-slate-100">
+        <div class="max-w-[900px] w-full grid md:grid-cols-2 bg-white rounded-[2.5rem] shadow-2xl overflow-hidden animate-page">
+            <div class="bg-blue-600 p-12 text-white flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center gap-3 mb-8">
+                        <i class="fa-solid fa-database text-2xl"></i>
+                        <span class="font-black text-xl tracking-tighter">MEDICLOUD V4</span>
+                    </div>
+                    <h1 class="text-3xl font-black mb-4">Sistem Rekam Medis Terintegrasi.</h1>
+                    <p class="text-blue-100 text-sm opacity-80 leading-relaxed">Kelola pendaftaran dengan otomatisasi wilayah dan deteksi duplikasi cerdas.</p>
+                </div>
+                <div class="text-[10px] font-bold opacity-50 uppercase tracking-widest flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved"></i> Secured Access Control
+                </div>
+            </div>
+            <div class="p-12 flex flex-col justify-center">
+                <h2 class="text-2xl font-black text-slate-800 mb-2">Login Petugas</h2>
+                <p class="text-slate-400 text-xs font-bold mb-8 uppercase tracking-widest">Gunakan admin / 123</p>
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                    <input type="text" id="username" placeholder="Username" class="input-style !py-4 border-2" required>
+                    <input type="password" id="password" placeholder="Password" class="input-style !py-4 border-2" required>
+                    <button type="submit" class="w-full bg-blue-600 text-white font-black py-4 rounded-2xl hover:bg-blue-700 shadow-lg shadow-blue-100 uppercase tracking-widest text-xs">Masuk ke Sistem</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP WRAPPER -->
+    <div id="main-app" class="page-section h-screen flex overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white border-r border-slate-200 flex flex-col p-6 hidden md:flex">
+            <div class="flex items-center gap-2 mb-10 px-2">
+                <i class="fa-solid fa-heart-pulse text-blue-600 text-2xl"></i>
+                <span class="font-black text-xl tracking-tighter uppercase text-slate-800">Medicloud</span>
+            </div>
+            <nav class="flex-1 space-y-2">
+                <button onclick="showPage('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm bg-blue-600 text-white shadow-lg text-left">
+                    <i class="fa-solid fa-chart-pie w-5"></i> Dashboard
+                </button>
+                <button onclick="showPage('pendaftaran')" id="nav-pendaftaran" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm text-slate-400 hover:bg-slate-50 transition-all text-left">
+                    <i class="fa-solid fa-user-plus w-5"></i> Pendaftaran
+                </button>
+                <button onclick="showPage('rme')" id="nav-rme" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm text-slate-400 hover:bg-slate-50 transition-all text-left">
+                    <i class="fa-solid fa-file-medical w-5"></i> Rekam Medis
+                </button>
+            </nav>
+            <button onclick="handleLogout()" class="mt-auto flex items-center gap-3 px-4 py-3 font-bold text-red-400 hover:bg-red-50 rounded-xl transition-all text-left">
+                <i class="fa-solid fa-right-from-bracket w-5"></i> Logout
+            </button>
+        </aside>
+
+        <!-- Content Area -->
+        <main class="flex-1 overflow-y-auto p-4 md:p-8">
+            <!-- DASHBOARD SECTION -->
+            <div id="dashboard-section" class="page-section page-active animate-page">
+                <header class="flex justify-between items-center mb-8">
+                    <div>
+                        <h1 class="text-2xl font-black text-slate-800 italic uppercase">Statistik Operasional</h1>
+                        <p class="text-sm text-slate-400 font-bold">Ringkasan harian unit layanan</p>
+                    </div>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="md:col-span-2 bg-blue-600 p-10 rounded-[2.5rem] text-white shadow-xl relative overflow-hidden flex flex-col justify-between min-h-[300px]">
+                        <div class="relative z-10">
+                            <p class="text-[10px] font-black uppercase tracking-widest opacity-60">Total Pasien Terdaftar</p>
+                            <h3 id="total-pasien" class="text-8xl font-black mt-2 tracking-tighter">1</h3>
+                        </div>
+                        <div class="flex gap-4 relative z-10">
+                            <button onclick="showPage('pendaftaran')" class="bg-white text-blue-600 px-8 py-4 rounded-2xl font-black text-xs uppercase shadow-xl hover:scale-105 transition-all">Registrasi Baru</button>
+                            <button onclick="showPage('rme')" class="bg-blue-500 text-white px-8 py-4 rounded-2xl font-black text-xs uppercase border border-blue-400 hover:bg-blue-400 transition-all">Lihat Data RME</button>
+                        </div>
+                        <i class="fa-solid fa-hospital-user absolute -right-10 -bottom-10 opacity-10 text-white text-[240px]"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PENDAFTARAN SECTION -->
+            <div id="pendaftaran-section" class="page-section animate-page pb-20">
+                <header class="flex justify-between items-center mb-6">
+                    <div>
+                        <h1 class="text-2xl font-black text-slate-800 italic uppercase">Pendaftaran Unit</h1>
+                        <p class="text-sm text-slate-400 font-bold">Input Pasien & Kunjungan</p>
+                    </div>
+                </header>
+
+                <div id="duplicate-warning" class="hidden bg-amber-500 text-white p-4 rounded-2xl flex items-center gap-3 mb-6 shadow-xl animate-pulse">
+                    <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+                    <div>
+                        <span class="font-black text-sm uppercase block">Peringatan Duplikasi!</span>
+                        <span class="text-[10px] font-bold opacity-90">Pasien dengan Nama & Tanggal Lahir ini sudah terdaftar. Silakan gunakan No. RM lama.</span>
+                    </div>
+                </div>
+
+                <div class="card-custom overflow-hidden max-w-5xl mx-auto">
+                    <!-- Status Banner -->
+                    <div id="status-header" class="px-8 py-4 bg-slate-800 text-white flex justify-between items-center">
+                        <div class="flex items-center gap-3 font-black uppercase tracking-widest text-[10px] italic">
+                            <i class="fa-solid fa-id-card text-lg"></i> <span id="header-title">Status: Validasi NIK</span>
+                        </div>
+                        <div id="rm-badge" class="hidden bg-white/20 px-4 py-1 rounded-full text-[10px] font-black italic">NO. RM: -</div>
+                    </div>
+
+                    <form id="reg-form" class="p-8 space-y-8">
+                        <!-- Top Row: NIK & Kunjungan -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                            <div>
+                                <label class="label-style">Verifikasi NIK (Enter)</label>
+                                <input type="text" id="nik" maxlength="16" placeholder="16 digit NIK..." class="input-style text-lg" onkeydown="handleNIKEnter(event)">
+                            </div>
+                            <div>
+                                <label class="label-style">Tipe Pasien</label>
+                                <input type="text" id="tipe-pasien" value="Pasien Baru" class="input-style" readonly>
+                            </div>
+                            <div>
+                                <label class="label-style">No. RM</label>
+                                <input type="text" id="no-rm-input" placeholder="Otomatis / Isi manual" class="input-style" readonly>
+                            </div>
+                            <div>
+                                <label class="label-style">Tanggal Kunjungan</label>
+                                <input type="text" id="tgl-kunjungan" class="input-style" readonly>
+                            </div>
+                        </div>
+
+                        <!-- Identitas Dasar -->
+                        <div>
+                            <h4 class="text-[10px] font-black text-blue-600 uppercase tracking-widest mb-4 border-b pb-2">Identitas Pasien</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="md:col-span-1">
+                                    <label class="label-style">Nama Lengkap *</label>
+                                    <input type="text" id="nama" required class="input-style" oninput="checkDuplicate()">
+                                </div>
+                                <div>
+                                    <label class="label-style">Tanggal Lahir *</label>
+                                    <input type="date" id="tgl-lahir" required class="input-style" onchange="checkDuplicate()">
+                                </div>
+                                <div>
+                                    <label class="label-style">Jenis Kelamin *</label>
+                                    <select id="jk" required class="input-style">
+                                        <option value="">Pilih</option>
+                                        <option value="L">Laki-laki</option>
+                                        <option value="P">Perempuan</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="label-style">No. Telepon</label>
+                                    <input type="text" id="telp" class="input-style">
+                                </div>
+                                <div>
+                                    <label class="label-style">Agama</label>
+                                    <select id="agama" class="input-style">
+                                        <option value="">Pilih</option>
+                                        <option value="Islam">Islam</option>
+                                        <option value="Kristen">Kristen</option>
+                                        <option value="Katolik">Katolik</option>
+                                        <option value="Hindu">Hindu</option>
+                                        <option value="Budha">Budha</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="label-style">Status Perkawinan</label>
+                                    <select id="status-nikah" class="input-style">
+                                        <option value="">Pilih</option>
+                                        <option value="Belum Menikah">Belum Menikah</option>
+                                        <option value="Menikah">Menikah</option>
+                                        <option value="Cerai">Cerai</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="label-style">Pendidikan</label>
+                                    <select id="pendidikan" class="input-style">
+                                        <option value="">Pilih</option>
+                                        <option value="SD">SD</option>
+                                        <option value="SMP">SMP</option>
+                                        <option value="SMA">SMA</option>
+                                        <option value="S1">Sarjana (S1)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="label-style">Pekerjaan</label>
+                                    <select id="pekerjaan" class="input-style">
+                                        <option value="">Pilih</option>
+                                        <option value="PNS">PNS</option>
+                                        <option value="Swasta">Swasta</option>
+                                        <option value="Wiraswasta">Wiraswasta</option>
+                                        <option value="IRT">IRT</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Alamat Berjenjang -->
+                        <div>
+                            <h4 class="text-[10px] font-black text-blue-600 uppercase tracking-widest mb-4 border-b pb-2">Alamat Lengkap</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <div class="md:col-span-2">
+                                    <label class="label-style">Alamat Jalan</label>
+                                    <input type="text" id="alamat" class="input-style" placeholder="Jl. Raya...">
+                                </div>
+                                <div>
+                                    <label class="label-style">RT</label>
+                                    <input type="text" id="rt" class="input-style" placeholder="000">
+                                </div>
+                                <div>
+                                    <label class="label-style">RW</label>
+                                    <input type="text" id="rw" class="input-style" placeholder="000">
+                                </div>
+                                
+                                <div>
+                                    <label class="label-style">Provinsi</label>
+                                    <select id="provinsi" class="input-style" onchange="updateKota()">
+                                        <option value="">Pilih</option>
+                                        <option value="Jawa Barat">Jawa Barat</option>
+                                        <option value="DKI Jakarta">DKI Jakarta</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="label-style">Kota/Kabupaten</label>
+                                    <select id="kota" class="input-style" disabled onchange="updateKecamatan()">
+                                        <option value="">Pilih</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="label-style">Kecamatan</label>
+                                    <select id="kecamatan" class="input-style" disabled onchange="updateKelurahan()">
+                                        <option value="">Pilih</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="label-style">Kelurahan/Desa</label>
+                                    <select id="kelurahan" class="input-style" disabled>
+                                        <option value="">Pilih</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Layanan & Pembayaran -->
+                        <div>
+                            <h4 class="text-[10px] font-black text-blue-600 uppercase tracking-widest mb-4 border-b pb-2">Unit Layanan & Pembayaran</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="label-style">Unit Tujuan</label>
+                                    <select id="unit" required class="input-style" onchange="togglePoli()">
+                                        <option value="IGD">IGD</option>
+                                        <option value="Rawat Jalan">Rawat Jalan</option>
+                                    </select>
+                                </div>
+                                <div id="poli-container" class="hidden">
+                                    <label class="label-style">Poli Tujuan</label>
+                                    <select id="poli" class="input-style">
+                                        <option value="">Pilih Poli</option>
+                                        <option value="Poli Umum">Poli Umum</option>
+                                        <option value="Poli Gigi">Poli Gigi</option>
+                                        <option value="Poli Anak">Poli Anak</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="label-style">Cara Pembayaran</label>
+                                    <select id="pembayaran" required class="input-style" onchange="toggleNoKartu()">
+                                        <option value="Umum">Umum</option>
+                                        <option value="Asuransi">Asuransi</option>
+                                        <option value="BPJS">BPJS</option>
+                                    </select>
+                                </div>
+                                <div id="no-kartu-container" class="hidden">
+                                    <label class="label-style">Nomor Kartu</label>
+                                    <input type="text" id="no-kartu" class="input-style" placeholder="Nomor Peserta">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-8 border-t border-slate-100 flex justify-end items-center gap-6">
+                            <button type="button" onclick="resetForm()" class="font-bold text-slate-400 text-xs uppercase hover:text-red-500 transition-all">Batalkan</button>
+                            <button type="submit" class="px-12 py-4 btn-primary rounded-2xl shadow-xl shadow-blue-100 text-xs">Simpan Pendaftaran</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- REKAM MEDIS ELEKTRONIK SECTION -->
+            <div id="rme-section" class="page-section animate-page pb-20">
+                <header class="flex justify-between items-center mb-6">
+                    <div>
+                        <h1 class="text-2xl font-black text-slate-800 italic uppercase">Rekam Medis Elektronik</h1>
+                        <p class="text-sm text-slate-400 font-bold">Daftar Pasien Terdaftar (Master Data)</p>
+                    </div>
+                    <div class="relative w-72">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-300"></i>
+                        <input type="text" placeholder="Cari Nama / No RM / NIK..." class="input-style !pl-12 !py-3" oninput="filterRME(this.value)">
+                    </div>
+                </header>
+
+                <div class="card-custom overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-100">
+                                <th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">No. RM</th>
+                                <th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Nama Pasien</th>
+                                <th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">NIK</th>
+                                <th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Tgl Lahir</th>
+                                <th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rme-table-body">
+                            <!-- Data akan diisi via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Data Dummy Wilayah
+        const dataWilayah = {
+            "Jawa Barat": {
+                "Bandung": {
+                    "Coblong": ["Dago", "Sadang Serang"],
+                    "Cicendo": ["Arjuna", "Pasirkaliki"]
+                },
+                "Bekasi": {
+                    "Tambun": ["Mekarsari", "Mangunjaya"]
+                }
+            },
+            "DKI Jakarta": {
+                "Jakarta Selatan": {
+                    "Tebet": ["Tebet Timur", "Tebet Barat"],
+                    "Setiabudi": ["Karet", "Guntur"]
+                }
+            }
+        };
+
+        // State Global
+        let patients = [
+            { nik: "1234567890123456", nama: "Budi Santoso", tglLahir: "1990-01-01", id: "RM-001", jk: "L", telp: "0812345678" }
+        ];
+
+        // --- SISTEM LOGIN ---
+        function handleLogin(e) {
+            e.preventDefault();
+            if (document.getElementById('username').value === 'admin' && document.getElementById('password').value === '123') {
+                document.getElementById('login-page').style.display = 'none';
+                document.getElementById('main-app').style.display = 'flex';
+                initForm();
+                updateDashboard();
+                renderRMETable();
+            } else {
+                alert("Login gagal!");
+            }
+        }
+
+        function handleLogout() {
+            document.getElementById('main-app').style.display = 'none';
+            document.getElementById('login-page').style.display = 'flex';
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page-section').forEach(p => p.classList.remove('page-active'));
+            document.getElementById(pageId + '-section').classList.add('page-active');
+            
+            document.querySelectorAll('.nav-item').forEach(nav => {
+                nav.classList.remove('bg-blue-600', 'text-white', 'shadow-lg');
+                nav.classList.add('text-slate-400');
+            });
+            document.getElementById('nav-' + pageId).classList.add('bg-blue-600', 'text-white', 'shadow-lg');
+            
+            if (pageId === 'pendaftaran') initForm();
+            if (pageId === 'rme') renderRMETable();
+        }
+
+        function initForm() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            document.getElementById('tgl-kunjungan').value = dateStr;
+        }
+
+        function updateDashboard() {
+            document.getElementById('total-pasien').innerText = patients.length;
+        }
+
+        // --- LOGIKA WILAYAH ---
+        function updateKota() {
+            const prov = document.getElementById('provinsi').value;
+            const kotaSel = document.getElementById('kota');
+            kotaSel.innerHTML = '<option value="">Pilih</option>';
+            kotaSel.disabled = !prov;
+            
+            if (prov) {
+                Object.keys(dataWilayah[prov]).forEach(k => {
+                    kotaSel.innerHTML += `<option value="${k}">${k}</option>`;
+                });
+            }
+            updateKecamatan();
+        }
+
+        function updateKecamatan() {
+            const prov = document.getElementById('provinsi').value;
+            const kota = document.getElementById('kota').value;
+            const kecSel = document.getElementById('kecamatan');
+            kecSel.innerHTML = '<option value="">Pilih</option>';
+            kecSel.disabled = !kota;
+
+            if (kota) {
+                Object.keys(dataWilayah[prov][kota]).forEach(kec => {
+                    kecSel.innerHTML += `<option value="${kec}">${kec}</option>`;
+                });
+            }
+            updateKelurahan();
+        }
+
+        function updateKelurahan() {
+            const prov = document.getElementById('provinsi').value;
+            const kota = document.getElementById('kota').value;
+            const kec = document.getElementById('kecamatan').value;
+            const kelSel = document.getElementById('kelurahan');
+            kelSel.innerHTML = '<option value="">Pilih</option>';
+            kelSel.disabled = !kec;
+
+            if (kec) {
+                dataWilayah[prov][kota][kec].forEach(kel => {
+                    kelSel.innerHTML += `<option value="${kel}">${kel}</option>`;
+                });
+            }
+        }
+
+        // --- UI LOGIC ---
+        function togglePoli() {
+            const unit = document.getElementById('unit').value;
+            document.getElementById('poli-container').classList.toggle('hidden', unit !== 'Rawat Jalan');
+        }
+
+        function toggleNoKartu() {
+            const cara = document.getElementById('pembayaran').value;
+            document.getElementById('no-kartu-container').classList.toggle('hidden', cara === 'Umum');
+        }
+
+        // --- SISTEM VALIDASI & CEK DATA ---
+        function handleNIKEnter(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                checkNIK();
+            }
+        }
+
+        function checkNIK() {
+            const nik = document.getElementById('nik').value;
+            const p = patients.find(item => item.nik === nik);
+            
+            if (p && nik.length === 16) {
+                fillFormData(p);
+                setPatientStatus('Lama', p.id);
+            } else {
+                setPatientStatus('Baru', null);
+            }
+        }
+
+        function checkDuplicate() {
+            const nama = document.getElementById('nama').value.toLowerCase().trim();
+            const tgl = document.getElementById('tgl-lahir').value;
+            const tipe = document.getElementById('tipe-pasien').value;
+
+            if (tipe === 'Pasien Baru' && nama.length > 3 && tgl) {
+                const found = patients.find(p => p.nama.toLowerCase() === nama && p.tglLahir === tgl);
+                if (found) {
+                    document.getElementById('duplicate-warning').classList.remove('hidden');
+                    // Tampilkan info RM di input RM tapi tetap kunci status baru jika NIK beda
+                    document.getElementById('no-rm-input').value = `Potensi Duplikat (${found.id})`;
+                } else {
+                    document.getElementById('duplicate-warning').classList.add('hidden');
+                    document.getElementById('no-rm-input').value = "";
+                }
+            } else {
+                document.getElementById('duplicate-warning').classList.add('hidden');
+            }
+        }
+
+        function setPatientStatus(tipe, rm) {
+            document.getElementById('tipe-pasien').value = `Pasien ${tipe}`;
+            const header = document.getElementById('status-header');
+            const title = document.getElementById('header-title');
+            const badge = document.getElementById('rm-badge');
+            const rmInput = document.getElementById('no-rm-input');
+
+            if (tipe === 'Lama') {
+                header.className = "px-8 py-4 bg-orange-500 text-white flex justify-between items-center";
+                title.innerText = "Status: Pasien Lama Ditemukan";
+                badge.innerText = `NO. RM: ${rm}`;
+                badge.classList.remove('hidden');
+                rmInput.value = rm;
+            } else {
+                header.className = "px-8 py-4 bg-blue-600 text-white flex justify-between items-center";
+                title.innerText = "Status: Registrasi Pasien Baru";
+                badge.classList.add('hidden');
+                rmInput.value = "";
+                // Reset fields but keep NIK
+                const currentNik = document.getElementById('nik').value;
+                document.getElementById('reg-form').reset();
+                document.getElementById('nik').value = currentNik;
+                document.getElementById('tipe-pasien').value = "Pasien Baru";
+                initForm();
+            }
+        }
+
+        function fillFormData(p) {
+            document.getElementById('nama').value = p.nama;
+            document.getElementById('tgl-lahir').value = p.tglLahir;
+            document.getElementById('jk').value = p.jk || "";
+            document.getElementById('telp').value = p.telp || "";
+        }
+
+        function renderRMETable(filter = "") {
+            const tbody = document.getElementById('rme-table-body');
+            tbody.innerHTML = "";
+            
+            const filtered = patients.filter(p => 
+                p.nama.toLowerCase().includes(filter.toLowerCase()) || 
+                p.id.toLowerCase().includes(filter.toLowerCase()) ||
+                p.nik.includes(filter)
+            );
+
+            filtered.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-slate-50 table-row transition-all";
+                tr.innerHTML = `
+                    <td class="px-6 py-4 font-black text-xs text-blue-600">${p.id}</td>
+                    <td class="px-6 py-4 font-bold text-xs text-slate-700">${p.nama}</td>
+                    <td class="px-6 py-4 font-medium text-xs text-slate-500">${p.nik}</td>
+                    <td class="px-6 py-4 font-medium text-xs text-slate-500">${p.tglLahir}</td>
+                    <td class="px-6 py-4">
+                        <button onclick="pilihPasienDariRME('${p.nik}')" class="bg-blue-50 text-blue-600 px-3 py-1 rounded-lg text-[10px] font-black uppercase hover:bg-blue-600 hover:text-white transition-all">Pilih</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterRME(val) {
+            renderRMETable(val);
+        }
+
+        function pilihPasienDariRME(nik) {
+            showPage('pendaftaran');
+            document.getElementById('nik').value = nik;
+            checkNIK();
+        }
+
+        function resetForm() {
+            document.getElementById('reg-form').reset();
+            setPatientStatus('Validasi', null);
+            document.getElementById('status-header').className = "px-8 py-4 bg-slate-800 text-white flex justify-between items-center";
+            document.getElementById('header-title').innerText = "Status: Validasi NIK";
+            document.getElementById('duplicate-warning').classList.add('hidden');
+            document.getElementById('no-rm-input').value = "";
+            initForm();
+        }
+
+        document.getElementById('reg-form').onsubmit = function(e) {
+            e.preventDefault();
+            const tipe = document.getElementById('tipe-pasien').value;
+            const nama = document.getElementById('nama').value;
+            const tglLahir = document.getElementById('tgl-lahir').value;
+            const nik = document.getElementById('nik').value;
+
+            if (tipe === 'Pasien Baru') {
+                // Cek sekali lagi sebelum simpan untuk benar-benar mencegah duplikasi manual
+                const isDup = patients.find(p => p.nama.toLowerCase() === nama.toLowerCase() && p.tglLahir === tglLahir);
+                if(isDup) {
+                    alert("Gagal Simpan! Pasien dengan Nama & Tgl Lahir tersebut sudah memiliki No. RM: " + isDup.id);
+                    return;
+                }
+
+                const newRM = 'RM-' + String(patients.length + 1).padStart(3, '0');
+                patients.push({
+                    nik: nik,
+                    nama: nama,
+                    tglLahir: tglLahir,
+                    id: newRM,
+                    jk: document.getElementById('jk').value,
+                    telp: document.getElementById('telp').value
+                });
+                alert(`Pasien Baru Berhasil Terdaftar! NO RM: ${newRM}`);
+            } else {
+                alert(`Kunjungan Pasien Lama ${nama} Berhasil Dicatat!`);
+            }
+            
+            updateDashboard();
+            resetForm();
+            showPage('dashboard');
+        };
+    </script>
+</body>
+</html>
